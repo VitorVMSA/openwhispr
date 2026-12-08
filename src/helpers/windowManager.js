@@ -2151,7 +2151,9 @@ class WindowManager {
       }
     });
 
-    win.setContentProtection(true);
+    // A desktop-streaming user must see and dismiss this popup too. Excluding
+    // it from capture leaves an invisible window covering the remote desktop.
+    win.setContentProtection(false);
 
     if (process.platform === "darwin") {
       win.setIgnoreMouseEvents(true, { forward: true });

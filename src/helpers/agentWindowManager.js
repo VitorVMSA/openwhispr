@@ -215,7 +215,10 @@ class AgentWindowManager {
     });
     this.window = win;
     this.ready = false;
-    win.setContentProtection(true);
+    // Like the dictation pill, every assistant layout must remain visible in
+    // desktop streaming (including Virtual Desktop / Quest). On Windows, true
+    // sets WDA_EXCLUDEFROMCAPTURE and hides the whole conversation remotely.
+    win.setContentProtection(false);
     this.windowManager.registerExternalLinkHandlers(win, false);
     win.webContents.on("context-menu", (_event, params) => {
       if (params?.selectionText?.trim()) {

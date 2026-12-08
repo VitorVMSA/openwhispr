@@ -326,7 +326,23 @@ test("the hotkey loads ?agent=true and shows the pill at the bottom center of th
   assert.ok(win.visible);
   const { width, height } = AGENT_LAYOUT_SIZES.pill;
   assert.deepEqual(win.bounds, { x: (1440 - width) / 2, y: 900 - 4 - height, width, height });
-  assert.deepEqual(win.calls[0], ["setContentProtection", true]);
+  assert.deepEqual(win.calls[0], ["setContentProtection", false]);
+});
+
+test("Windows desktop streaming includes every assistant layout and a recreated window", async () => {
+  const { manager, win } = await openedManager({ platform: "win32" });
+  for (const layout of ["typing", "modal", "standalone", "pill"]) {
+    manager.setLayout(fromAgent(win), { layout, focus: false, contentHeight: 120 });
+    assert.deepEqual(
+      win.calls.filter(([method]) => method === "setContentProtection"),
+      [["setContentProtection", false]],
+      `${layout} must stay visible in desktop capture`
+    );
+  }
+  win.contentsListeners.get("render-process-gone")({}, { reason: "crashed" });
+  manager.prewarm();
+  assert.notEqual(manager.window, win);
+  assert.deepEqual(manager.window.calls[0], ["setContentProtection", false]);
 });
 
 test("only the pill that reads Waiting for answer widens the pill window", async () => {
