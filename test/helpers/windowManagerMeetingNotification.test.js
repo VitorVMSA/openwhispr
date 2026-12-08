@@ -336,6 +336,11 @@ test("window creation uses the notification dimensions and position", async () =
     const showPromise = manager.showMeetingNotification(notification, { autoDismiss: false });
     const notificationWindow = createdWindows[0];
 
+    assert.equal(
+      notificationWindow.protected,
+      false,
+      "the popup must be included in desktop streaming"
+    );
     assert.deepEqual(
       {
         acceptFirstMouse: notificationWindow.options.acceptFirstMouse,
@@ -372,6 +377,9 @@ test("a replaced deferred notification cannot send its payload to the newer wind
       { autoDismiss: false }
     );
     const secondWindow = createdWindows[1];
+
+    assert.equal(firstWindow.protected, false);
+    assert.equal(secondWindow.protected, false, "a replacement popup must also be capturable");
 
     firstWindow.loadDeferred.resolve();
     await firstShowPromise;
@@ -650,7 +658,7 @@ test("only deliberate open activates; closing avoids macOS window restacking", a
   const manager = createNormalWindowManager();
   try {
     const { win, owner } = await showOwned(manager);
-    assert.equal(win.protected, true);
+    assert.equal(win.protected, false);
     assert.deepEqual(win.focusEvents || [], []);
     manager.setMeetingNotificationSurface(owner, surface(1, "list"));
     assert.deepEqual(win.focusEvents || [], []);
